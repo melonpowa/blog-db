@@ -49,6 +49,10 @@ blog/
 Импортировать `blog.postman_collection.json` (в репозитории). Сначала Login — токен сохранится в переменную.
 
 ## Скриншоты
-- `screenshots/postman/*.png` — все CRUD-запросы
-- `screenshots/pgadmin/*.png` — таблицы с данными
-- `screenshots/frontend/*.png` — страницы
+<img width="318" height="289" alt="image" src="https://github.com/user-attachments/assets/f250d207-6651-4d1c-ae3b-11d7daba03e1" />
+ — все CRUD-запросы
+- <img width="934" height="145" alt="image" src="https://github.com/user-attachments/assets/0117b9a3-0f74-4e7e-ba11-79525dd926a6" />
+ — таблицы с данными
+- <img width="1327" height="631" alt="image" src="https://github.com/user-attachments/assets/ec2ebe43-23a3-4da9-82d2-19956a19cfb1" />
+ <img width="1326" height="628" alt="image" src="https://github.com/user-attachments/assets/3d2c493c-81e2-49b6-b7ac-c7c809723903" />
+— страницы
