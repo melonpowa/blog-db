@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пост</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="content">Загрузка…</main>
+<script src="api.js"></script>
+<script>
+nav();
+const id = new URLSearchParams(location.search).get('id');
+const me = user();
+
+(async () => {
+  const box = document.getElementById('content');
+  try {
+    const p = await api('/posts/' + id);
+    const canEdit = me && (me.role === 'admin' || me.id === p.user_id);
+
+    box.innerHTML = `
+      <article class="card">
+        <h1>${esc(p.title)}</h1>
+        <p class="meta">${esc(p.author.username)} • ${new Date(p.created_at).toLocaleDateString('ru')}</p>
+        <p>${esc(p.content).replace(/\n/g, '<br>')}</p>
+        <div>${(p.Tags || []).map(t => `<span class="tag">#${esc(t.name)}</span>`).join('')}</div>
+        ${canEdit ? `
+          <a class="btn" href="edit.html?id=${p.id}">Редактировать</a>
+          <button onclick="delPost(${p.id})">Удалить</button>` : ''}
+      </article>
+
+      <section class="card">
+        <h2>Комментарии (${(p.Comments || []).length})</h2>
+        ${(p.Comments || []).map(c => `
+          <div class="comment">
+            <span><b>${esc(c.author.username)}</b>: ${esc(c.body)}</span>
+            ${me && (me.role === 'admin' || me.id === c.user_id)
+              ? `<button onclick="delComment(${c.id})">×</button>` : ''}
+          </div>`).join('') || '<p>Пока нет комментариев.</p>'}
+
+        ${me
+          ? `<form id="cf">
+               <textarea name="body" placeholder="Ваш комментарий" required></textarea>
+               <button>Отправить</button>
+               <p class="error" id="cerr"></p>
+             </form>`
+          : `<p><a href="login.html">Войдите</a>, чтобы комментировать.</p>`}
+      </section>`;
+
+    const cf = document.getElementById('cf');
+    if (cf) cf.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await api(`/posts/${id}/comments`, {
+          method: 'POST',
+          body: JSON.stringify({ body: cf.body.value })
+        });
+        location.reload();
+      } catch (err) { document.getElementById('cerr').textContent = err.message; }
+    });
+  } catch (e) { box.textContent = e.message; }
+})();
+
+async function delPost(pid) {
+  if (!confirm('Удалить пост?')) return;
+  try { await api('/posts/' + pid, { method: 'DELETE' }); location.href = 'index.html'; }
+  catch (e) { alert(e.message); }
+}
+async function delComment(cid) {
+  if (!confirm('Удалить комментарий?')) return;
+  try { await api('/comments/' + cid, { method: 'DELETE' }); location.reload(); }
+  catch (e) { alert(e.message); }
+}
+</script>
+</body>
+</html>

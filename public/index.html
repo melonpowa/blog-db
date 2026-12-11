@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Блог</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav"></nav>
+<main>
+  <h1>Все посты</h1>
+  <div id="list">Загрузка…</div>
+</main>
+<script src="api.js"></script>
+<script>
+nav();
+(async () => {
+  const box = document.getElementById('list');
+  try {
+    const posts = await api('/posts');
+    if (posts.length === 0) {
+      box.innerHTML = '<p>Постов пока нет. <a href="edit.html">Создайте первый</a>.</p>';
+      return;
+    }
+    box.innerHTML = posts.map(p => `
+      <article class="card">
+        <h2><a href="post.html?id=${p.id}">${esc(p.title)}</a></h2>
+        <p class="meta">${esc(p.author.username)} • ${new Date(p.created_at).toLocaleDateString('ru')}</p>
+        <p>${esc((p.content || '').slice(0, 180))}…</p>
+        <div>${(p.Tags || []).map(t => `<span class="tag">#${esc(t.name)}</span>`).join('')}</div>
+      </article>`).join('');
+  } catch (e) { box.textContent = e.message; }
+})();
+</script>
+</body>
+</html>

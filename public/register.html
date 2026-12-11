@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav"></nav>
+<main>
+  <h1>Регистрация</h1>
+  <form id="f">
+    <input name="username" placeholder="Имя" required minlength="3">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Пароль" required minlength="6">
+    <button>Создать аккаунт</button>
+    <p class="error" id="err"></p>
+  </form>
+  <p>Уже есть аккаунт? <a href="login.html">Войти</a></p>
+</main>
+<script src="api.js"></script>
+<script>
+nav();
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: f.username.value,
+        email: f.email.value,
+        password: f.password.value
+      })
+    });
+    location.href = 'login.html';
+  } catch (err) { document.getElementById('err').textContent = err.message; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav"></nav>
+<main>
+  <h1 id="h">Новый пост</h1>
+  <form id="f">
+    <input name="title" placeholder="Заголовок" required maxlength="200">
+    <textarea name="content" placeholder="Текст" required rows="10"></textarea>
+    <input name="tags" placeholder="Теги через запятую (необязательно)">
+    <button>Сохранить</button>
+    <p class="error" id="err"></p>
+  </form>
+</main>
+<script src="api.js"></script>
+<script>
+nav();
+if (!user()) location.href = 'login.html';
+
+const id = new URLSearchParams(location.search).get('id');
+
+(async () => {
+  if (!id) return;
+  document.getElementById('h').textContent = 'Редактирование';
+  try {
+    const p = await api('/posts/' + id);
+    const f = document.getElementById('f');
+    f.title.value   = p.title;
+    f.content.value = p.content;
+    f.tags.value    = (p.Tags || []).map(t => t.name).join(', ');
+  } catch (e) { document.getElementById('err').textContent = e.message; }
+})();
+
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const body = {
+    title:   f.title.value,
+    content: f.content.value,
+    tags:    f.tags.value.split(',').map(s => s.trim()).filter(Boolean)
+  };
+  try {
+    if (id) await api('/posts/' + id, { method: 'PUT',  body: JSON.stringify(body) });
+    else    await api('/posts',       { method: 'POST', body: JSON.stringify(body) });
+    location.href = 'index.html';
+  } catch (err) { document.getElementById('err').textContent = err.message; }
+});
+</script>
+</body>
+</html>
